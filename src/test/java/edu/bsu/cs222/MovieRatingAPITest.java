@@ -78,7 +78,4 @@ public class MovieRatingAPITest {
 
         assertEquals("N/A", rating);
     }
-
-
-
 }

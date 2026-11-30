@@ -30,9 +30,27 @@ public class MovieFinderController {
 
     private final ObservableList<MovieResult> searchHistory = FXCollections.observableArrayList();
 
-    private final MovieSearchService searchService = new MovieSearchService();
-    private final MovieDescriptionAPI descriptionExtractor = new MovieDescriptionAPI();
-    private final AverageRatingCalculator ratingCalculator = new AverageRatingCalculator();
+    private final MovieSearchService searchService;
+    private final MovieDescriptionAPI descriptionExtractor;
+    private final AverageRatingCalculator ratingCalculator;
+
+    @SuppressWarnings("unused")
+    public MovieFinderController() {
+        this.searchService = new MovieSearchService();
+        this.descriptionExtractor = new MovieDescriptionAPI();
+        this.ratingCalculator = new AverageRatingCalculator();
+    }
+
+    //Test seam for stub injection
+    MovieFinderController(
+            MovieSearchService searchService,
+            MovieDescriptionAPI descriptionExtractor,
+            AverageRatingCalculator ratingCalculator) {
+
+        this.searchService = searchService;
+        this.descriptionExtractor = descriptionExtractor;
+        this.ratingCalculator = ratingCalculator;
+    }
 
     @FXML
     private void handleSearch() {
@@ -84,6 +102,11 @@ public class MovieFinderController {
                 throw new RuntimeException(e);
             }
 
+            boolean missingDescription = formattedDescription == null || formattedDescription.isBlank();
+            if (missingDescription) {
+                formattedDescription = "No description found";
+            }
+
             searchHistory.add(new MovieResult(cleanMovieName, formattedRating, formattedDescription));
 
             if (!movieTable.isVisible()) {
@@ -95,7 +118,13 @@ public class MovieFinderController {
             }
 
             searchField.clear();
-            statusLabel.setText("Successfully loaded: " + cleanMovieName);
+
+            if (missingDescription) {
+                statusLabel.setText("Loaded " + cleanMovieName + " (no description found).");
+            }
+            else {
+                statusLabel.setText("Successfully loaded: " + cleanMovieName);
+            }
         });
 
         ratingTask.setOnFailed(event -> {
@@ -148,7 +177,6 @@ public class MovieFinderController {
             return cell;
 
         });
-
 
         moreColumn.setCellFactory(column -> new TableCell<>() {
 
