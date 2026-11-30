@@ -30,9 +30,15 @@ public class MovieFinderController {
 
     private final ObservableList<MovieResult> searchHistory = FXCollections.observableArrayList();
 
-    private final MovieSearchService searchService = new MovieSearchService();
-    private final MovieDescriptionAPI descriptionExtractor = new MovieDescriptionAPI();
-    private final AverageRatingCalculator ratingCalculator = new AverageRatingCalculator();
+    private final MovieSearchService searchService;
+    private final MovieDescriptionAPI descriptionExtractor;
+    private final AverageRatingCalculator ratingCalculator;
+
+    public MovieFinderController() {
+        this.searchService = new MovieSearchService();
+        this.descriptionExtractor = new MovieDescriptionAPI();
+        this.ratingCalculator = new AverageRatingCalculator();
+    }
 
     @FXML
     private void handleSearch() {
