@@ -40,6 +40,18 @@ public class MovieFinderController {
         this.ratingCalculator = new AverageRatingCalculator();
     }
 
+    //Test seam for stub injection
+    MovieFinderController(
+            MovieSearchService searchService,
+            MovieDescriptionAPI descriptionExtractor,
+            AverageRatingCalculator ratingCalculator) {
+
+        this.searchService = searchService;
+        this.descriptionExtractor = descriptionExtractor;
+        this.ratingCalculator = ratingCalculator;
+    }
+
+
     @FXML
     private void handleSearch() {
         String rawInput = searchField.getText();
