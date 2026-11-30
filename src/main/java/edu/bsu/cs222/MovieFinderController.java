@@ -84,6 +84,11 @@ public class MovieFinderController {
                 throw new RuntimeException(e);
             }
 
+            boolean missingDescription = formattedDescription == null || formattedDescription.isBlank();
+            if (missingDescription) {
+                formattedDescription = "No description found";
+            }
+
             searchHistory.add(new MovieResult(cleanMovieName, formattedRating, formattedDescription));
 
             if (!movieTable.isVisible()) {
@@ -95,6 +100,10 @@ public class MovieFinderController {
             }
 
             searchField.clear();
+
+            if (missingDescription) {
+                statusLabel.setText("Loaded " + cleanMovieName + " (no description found).");
+            }
             statusLabel.setText("Successfully loaded: " + cleanMovieName);
         });
 
