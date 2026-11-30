@@ -47,11 +47,6 @@ public class MovieFinderControllerTest {
                 LabeledMatchers.hasText("Please enter a movie title."));
     }
 
-
-    /// new changes///
-
-
-
     @Test
     public void testUserTypesMovieAndSearches(FxRobot robot) {
         robot.clickOn("#searchButton");
@@ -75,4 +70,20 @@ public class MovieFinderControllerTest {
         );
     }
 
+    @Test
+    public void testMissingDescription(FxRobot robot) throws Exception {
+        MovieDescriptionAPI missingDescriptionAPI = new MovieDescriptionAPI() {
+            @Override
+            public String gatherMovieDescription(String movieTitle) {
+                return null;
+            }
+        };
+
+        AverageRatingCalculator fixedRatingCalculator = new AverageRatingCalculator() {
+            @Override
+            public double getMovieAverage(String movieTitle) {
+                return 85.0;
+            }
+        };
+    }
 }
