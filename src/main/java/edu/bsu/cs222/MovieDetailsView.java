@@ -41,6 +41,7 @@ public class MovieDetailsView {
         detailsStage.setTitle("Movie Details");
         detailsStage.show();
         MovieRatingAPI api = new MovieRatingAPI();
+        MovieAwardsAPI awardsAPI = new MovieAwardsAPI();
 
         Task<String> ratingTask = new Task<>() {
             @Override
