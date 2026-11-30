@@ -41,8 +41,6 @@ public class MovieFinderController {
         this.ratingCalculator = new AverageRatingCalculator();
     }
 
-
-
     //Test seam for stub injection
     MovieFinderController(
             MovieSearchService searchService,
@@ -53,7 +51,6 @@ public class MovieFinderController {
         this.descriptionExtractor = descriptionExtractor;
         this.ratingCalculator = ratingCalculator;
     }
-
 
     @FXML
     private void handleSearch() {
@@ -180,7 +177,6 @@ public class MovieFinderController {
             return cell;
 
         });
-
 
         moreColumn.setCellFactory(column -> new TableCell<>() {
 
