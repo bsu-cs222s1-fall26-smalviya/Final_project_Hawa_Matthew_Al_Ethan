@@ -7,6 +7,14 @@ Team Members
 - Ethan Haas
 - Matthew Osman
 
+Features
+
+- Search for movies by title. 
+- View ratings from IMDb, Rotten Tomatoes, and Metacritic. 
+- Calculate the average movie rating. 
+- View movie descriptions. 
+- View movie awards and nominations.
+
 How to Run
 1. Open the project in IntelliJ IDEA.
 2. Let Gradle finish loading.
