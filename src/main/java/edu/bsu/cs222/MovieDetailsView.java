@@ -50,10 +50,12 @@ public class MovieDetailsView {
                 String imdb = api.getIMDbRating(movieTitle);
                 String rottenTomatoes = api.getRottenTomatoesRating(movieTitle);
                 String metacritic = api.getMetacriticRating(movieTitle);
+                String awards = awardsAPI.getMovieAwards(movieTitle);
 
                 return "IMDb: " + imdb
                         + "\nRotten Tomatoes: " + rottenTomatoes
-                        + "\nMetacritic: " + metacritic;
+                        + "\nMetacritic: " + metacritic
+                        + "\n\nAwards: " + awards;
             }
         };
 
