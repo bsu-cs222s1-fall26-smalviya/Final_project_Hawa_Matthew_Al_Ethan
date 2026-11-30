@@ -18,6 +18,8 @@ public class MovieDetailsView {
         titleLabel.setStyle("-fx-font-size: 28px; -fx-font-weight: bold;");
 
         Label ratingsLabel = new Label("Loading ratings...");
+        ratingsLabel.setWrapText(true);
+        ratingsLabel.setMaxWidth(500);
 
         Button backButton = new Button("Back");
 
