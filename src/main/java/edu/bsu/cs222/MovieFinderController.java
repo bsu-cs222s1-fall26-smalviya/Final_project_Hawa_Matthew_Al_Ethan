@@ -34,11 +34,14 @@ public class MovieFinderController {
     private final MovieDescriptionAPI descriptionExtractor;
     private final AverageRatingCalculator ratingCalculator;
 
+    @SuppressWarnings("unused")
     public MovieFinderController() {
         this.searchService = new MovieSearchService();
         this.descriptionExtractor = new MovieDescriptionAPI();
         this.ratingCalculator = new AverageRatingCalculator();
     }
+
+
 
     //Test seam for stub injection
     MovieFinderController(
@@ -122,7 +125,9 @@ public class MovieFinderController {
             if (missingDescription) {
                 statusLabel.setText("Loaded " + cleanMovieName + " (no description found).");
             }
-            statusLabel.setText("Successfully loaded: " + cleanMovieName);
+            else {
+                statusLabel.setText("Successfully loaded: " + cleanMovieName);
+            }
         });
 
         ratingTask.setOnFailed(event -> {
