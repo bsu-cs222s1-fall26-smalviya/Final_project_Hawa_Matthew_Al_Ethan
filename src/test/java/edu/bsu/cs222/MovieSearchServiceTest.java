@@ -2,6 +2,7 @@ package edu.bsu.cs222;
 
 import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
+import java.util.List;
 
 public class MovieSearchServiceTest {
 
@@ -101,6 +102,19 @@ public class MovieSearchServiceTest {
     void testNormalizeMovieTitleIgnoresCase() {
         assertEquals("the dark knight",
                 search.normalizeMovieTitle("THE DARK KNIGHT"));
+    }
+    @Test
+    void testSearchMultipleMovies() throws Exception {
+        List<MovieSearchResult> movies =
+                search.searchMovies("The Lion King");
+
+        assertTrue(movies.size() > 1);
+    }
+
+    @Test
+    void testSearchEmptyMovieTitle() {
+        assertThrows(IllegalArgumentException.class,
+                () -> search.searchMovies(""));
     }
 }
 
