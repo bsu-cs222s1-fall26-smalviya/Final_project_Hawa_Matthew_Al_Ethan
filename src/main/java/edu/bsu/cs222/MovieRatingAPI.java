@@ -5,8 +5,13 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
+
 
 public class MovieRatingAPI {
+
+    private final String apiKey = "8e8f2632";
 
     // Gets movie information from the OMDb API
     public String getMovie(String movieTitle) throws IOException, InterruptedException {
@@ -87,4 +92,40 @@ public class MovieRatingAPI {
 
         return movie.substring(valueStart, valueEnd);
     }
+    // Searches for multiple movies with matching titles
+    public String searchMovies(String movieTitle) throws IOException, InterruptedException {
+
+        String url = "https://www.omdbapi.com/?s="
+                + URLEncoder.encode(movieTitle, StandardCharsets.UTF_8)
+                + "&type=movie"
+                + "&apikey=" + apiKey;
+
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(url))
+                    .build();
+
+            return client.send(request,
+                    HttpResponse.BodyHandlers.ofString()).body();
+        }
+    }
+
+    // Gets a specific movie using its IMDb ID
+    public String getMovieById(String imdbId) throws IOException, InterruptedException {
+
+        String url = "https://www.omdbapi.com/?i="
+                + imdbId
+                + "&plot=full"
+                + "&apikey=" + apiKey;
+
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            HttpRequest request = HttpRequest.newBuilder()
+                    .uri(URI.create(url))
+                    .build();
+
+            return client.send(request,
+                    HttpResponse.BodyHandlers.ofString()).body();
+        }
+    }
+
 }
