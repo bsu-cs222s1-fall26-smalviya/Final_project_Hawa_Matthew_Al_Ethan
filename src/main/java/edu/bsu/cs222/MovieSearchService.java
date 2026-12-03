@@ -2,9 +2,13 @@ package edu.bsu.cs222;
 
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.io.IOException;
+import java.util.List;
 
 public class MovieSearchService {
 
+    private final MovieRatingAPI api = new MovieRatingAPI();
+    private final MovieSearchParser parser = new MovieSearchParser();
 
     public String prepareSearch(String movieTitle) {
         String title = validateMovieTitle(movieTitle);
@@ -27,5 +31,15 @@ public String validateMovieTitle(String movieTitle) {
     public String normalizeMovieTitle(String movieTitle) {
         return validateMovieTitle(movieTitle)
                 .toLowerCase(java.util.Locale.ROOT);
+    }
+
+    public List<MovieSearchResult> searchMovies(String movieTitle)
+            throws IOException, InterruptedException {
+
+        String title = validateMovieTitle(movieTitle);
+
+        String json = api.searchMovies(title);
+
+        return parser.parse(json);
     }
 }

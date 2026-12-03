@@ -68,4 +68,28 @@ public class AverageRatingCalculator {
 
         return calculateAverage(ratings);
     }
+    // Calculates the average rating using the IMDb ID
+    public double getMovieAverageById(String imdbId) throws Exception {
+
+        MovieRatingAPI api = new MovieRatingAPI();
+        List<Double> ratings = new java.util.ArrayList<>();
+
+        String imdb = api.getIMDbRatingById(imdbId);
+        String rottenTomatoes = api.getRottenTomatoesRatingById(imdbId);
+        String metacritic = api.getMetacriticRatingById(imdbId);
+
+        if (!imdb.equals("N/A")) {
+            ratings.add(convertRating(imdb));
+        }
+
+        if (!rottenTomatoes.equals("N/A")) {
+            ratings.add(convertRating(rottenTomatoes));
+        }
+
+        if (!metacritic.equals("N/A")) {
+            ratings.add(convertRating(metacritic));
+        }
+
+        return calculateAverage(ratings);
+    }
 }

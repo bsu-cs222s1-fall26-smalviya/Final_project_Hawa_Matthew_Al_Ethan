@@ -11,6 +11,10 @@ import javafx.concurrent.Task;
 public class MovieDetailsView {
 
     public void show(String movieTitle) {
+        show(movieTitle, "");
+    }
+
+    public void show(String movieTitle, String imdbId) {
 
         Stage detailsStage = new Stage();
 
@@ -18,6 +22,8 @@ public class MovieDetailsView {
         titleLabel.setStyle("-fx-font-size: 28px; -fx-font-weight: bold;");
 
         Label ratingsLabel = new Label("Loading ratings...");
+        ratingsLabel.setWrapText(true);
+        ratingsLabel.setMaxWidth(500);
 
         Button backButton = new Button("Back");
 
@@ -39,18 +45,33 @@ public class MovieDetailsView {
         detailsStage.setTitle("Movie Details");
         detailsStage.show();
         MovieRatingAPI api = new MovieRatingAPI();
+        MovieAwardsAPI awardsAPI = new MovieAwardsAPI();
 
         Task<String> ratingTask = new Task<>() {
             @Override
             protected String call() throws Exception {
 
-                String imdb = api.getIMDbRating(movieTitle);
-                String rottenTomatoes = api.getRottenTomatoesRating(movieTitle);
-                String metacritic = api.getMetacriticRating(movieTitle);
+                String imdb;
+                String rottenTomatoes;
+                String metacritic;
+                String awards;
+
+                if (imdbId.isEmpty()) {
+                    imdb = api.getIMDbRating(movieTitle);
+                    rottenTomatoes = api.getRottenTomatoesRating(movieTitle);
+                    metacritic = api.getMetacriticRating(movieTitle);
+                    awards = awardsAPI.getMovieAwards(movieTitle);
+                } else {
+                    imdb = api.getIMDbRatingById(imdbId);
+                    rottenTomatoes = api.getRottenTomatoesRatingById(imdbId);
+                    metacritic = api.getMetacriticRatingById(imdbId);
+                    awards = awardsAPI.getMovieAwardsById(imdbId);
+                }
 
                 return "IMDb: " + imdb
                         + "\nRotten Tomatoes: " + rottenTomatoes
-                        + "\nMetacritic: " + metacritic;
+                        + "\nMetacritic: " + metacritic
+                        + "\n\nAwards: " + awards;
             }
         };
 

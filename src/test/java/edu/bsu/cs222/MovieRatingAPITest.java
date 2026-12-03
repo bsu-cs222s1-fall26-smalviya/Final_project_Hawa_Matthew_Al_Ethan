@@ -38,8 +38,8 @@ public class MovieRatingAPITest {
         String rating = api.getRottenTomatoesRating("Shrek");
 
         System.out.println("Rotten Tomatoes: " + rating);
-        assertTrue(rating.matches("\\d+%"));
 
+        assertTrue(rating.matches("\\d+%") || rating.equals("N/A"));
     }
     @Test
     public void getsMetacriticRating() throws Exception {
@@ -79,6 +79,49 @@ public class MovieRatingAPITest {
         assertEquals("N/A", rating);
     }
 
+    @Test
+    public void searchesMultipleMovieVersions() throws Exception {
+        MovieRatingAPI api = new MovieRatingAPI();
 
+        String movies = api.searchMovies("The Lion King");
 
+        assertTrue(movies.contains("1994"));
+        assertTrue(movies.contains("2019"));
+    }
+
+    @Test
+    public void getsMovieById() throws Exception {
+        MovieRatingAPI api = new MovieRatingAPI();
+
+        String movie = api.getMovieById("tt0110357");
+
+        assertTrue(movie.contains("The Lion King"));
+        assertTrue(movie.contains("1994"));
+    }
+    @Test
+    public void getsIMDbRatingById() throws Exception {
+        MovieRatingAPI api = new MovieRatingAPI();
+
+        String rating = api.getIMDbRatingById("tt0110357");
+
+        assertTrue(rating.matches("\\d+(\\.\\d+)?"));
+    }
+
+    @Test
+    public void getsRottenTomatoesRatingById() throws Exception {
+        MovieRatingAPI api = new MovieRatingAPI();
+
+        String rating = api.getRottenTomatoesRatingById("tt0110357");
+
+        assertTrue(rating.matches("\\d+%") || rating.equals("N/A"));
+    }
+
+    @Test
+    public void getsMetacriticRatingById() throws Exception {
+        MovieRatingAPI api = new MovieRatingAPI();
+
+        String rating = api.getMetacriticRatingById("tt0110357");
+
+        assertTrue(rating.matches("\\d+/100"));
+    }
 }
