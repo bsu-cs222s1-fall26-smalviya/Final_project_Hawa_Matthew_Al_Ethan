@@ -142,13 +142,9 @@ public class MovieFinderController {
                 }
             };
 
-            searchTask.setOnSucceeded(event -> {
-                showMovieChoices(searchTask.getValue());
-            });
+            searchTask.setOnSucceeded(event -> showMovieChoices(searchTask.getValue()));
 
-            searchTask.setOnFailed(event -> {
-                statusLabel.setText("Error searching for movies.");
-            });
+            searchTask.setOnFailed(event -> statusLabel.setText("Error searching for movies."));
 
             new Thread(searchTask).start();
 

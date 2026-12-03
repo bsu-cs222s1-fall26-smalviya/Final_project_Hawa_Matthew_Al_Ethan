@@ -10,6 +10,7 @@ import javafx.concurrent.Task;
 
 public class MovieDetailsView {
 
+    @SuppressWarnings("unused")
     public void show(String movieTitle) {
         show(movieTitle, "");
     }

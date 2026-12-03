@@ -18,7 +18,6 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.Button;
 import org.testfx.util.WaitForAsyncUtils;
 import javafx.scene.control.ComboBox;
-import java.util.List;
 
 import java.net.URL;
 import java.util.Objects;
