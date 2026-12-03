@@ -5,6 +5,9 @@ import javafx.collections.ObservableList;
 import javafx.concurrent.Task;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.VBox;
 import org.jetbrains.annotations.NotNull;
 import javafx.scene.layout.Region;
 import javafx.scene.text.Text;
@@ -27,18 +30,28 @@ public class MovieFinderController {
     private Label statusLabel;
     @FXML
     private TableColumn<MovieResult, String> movieDescriptionColumn;
+    @FXML
+    private VBox posterBox;
+    @FXML
+    private ImageView posterImageView;
+    @FXML
+    private Label posterTitleLabel;
+    @FXML
+    private Label posterMessageLabel;
 
     private final ObservableList<MovieResult> searchHistory = FXCollections.observableArrayList();
 
     private final MovieSearchService searchService;
     private final MovieDescriptionAPI descriptionExtractor;
     private final AverageRatingCalculator ratingCalculator;
+    private final MoviePosterAPI posterAPI;
 
     @SuppressWarnings("unused")
     public MovieFinderController() {
         this.searchService = new MovieSearchService();
         this.descriptionExtractor = new MovieDescriptionAPI();
         this.ratingCalculator = new AverageRatingCalculator();
+        this.posterAPI = new MoviePosterAPI();
     }
 
     //Test seam for stub injection
@@ -47,9 +60,68 @@ public class MovieFinderController {
             MovieDescriptionAPI descriptionExtractor,
             AverageRatingCalculator ratingCalculator) {
 
+        this(searchService, descriptionExtractor, ratingCalculator, new MoviePosterAPI());
+    }
+
+    //Test seam for stub injection, including the poster lookup
+    MovieFinderController(
+            MovieSearchService searchService,
+            MovieDescriptionAPI descriptionExtractor,
+            AverageRatingCalculator ratingCalculator,
+            MoviePosterAPI posterAPI) {
+
         this.searchService = searchService;
         this.descriptionExtractor = descriptionExtractor;
         this.ratingCalculator = ratingCalculator;
+        this.posterAPI = posterAPI;
+    }
+
+    //Fetches the poster in the background and shows it for the most recent search
+    private void showPoster(String movieTitle) {
+        posterTitleLabel.setText(movieTitle);
+
+        Task<String> posterTask = new Task<>() {
+            @Override
+            protected String call() throws Exception {
+                return posterAPI.getPosterUrl(movieTitle);
+            }
+        };
+
+        posterTask.setOnSucceeded(event -> {
+            String posterUrl = posterTask.getValue();
+
+            if (posterUrl == null || posterUrl.isBlank() || posterUrl.equals("N/A")) {
+                showPosterUnavailable();
+                return;
+            }
+
+            Image poster = new Image(posterUrl, true);
+            poster.errorProperty().addListener((observable, wasError, isError) -> {
+                if (isError) {
+                    showPosterUnavailable();
+                }
+            });
+
+            posterImageView.setImage(poster);
+            posterMessageLabel.setVisible(false);
+            posterMessageLabel.setManaged(false);
+        });
+
+        posterTask.setOnFailed(event -> showPosterUnavailable());
+
+        posterBox.setVisible(true);
+        posterBox.setManaged(true);
+
+        Thread thread = new Thread(posterTask);
+        thread.setDaemon(true);
+        thread.start();
+    }
+
+    private void showPosterUnavailable() {
+        posterImageView.setImage(null);
+        posterMessageLabel.setText("No poster available");
+        posterMessageLabel.setVisible(true);
+        posterMessageLabel.setManaged(true);
     }
 
     @FXML
@@ -109,6 +181,8 @@ public class MovieFinderController {
 
             searchHistory.add(new MovieResult(cleanMovieName, formattedRating, formattedDescription));
 
+            showPoster(cleanMovieName);
+
             if (!movieTable.isVisible()) {
                 movieTable.setVisible(true);
                 movieTable.setManaged(true);
@@ -144,6 +218,10 @@ public class MovieFinderController {
 
         resetButton.setVisible(false);
         resetButton.setManaged(false);
+
+        posterImageView.setImage(null);
+        posterBox.setVisible(false);
+        posterBox.setManaged(false);
 
         statusLabel.setText("Table reset.");
     }

@@ -12,6 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
+<?import javafx.scene.image.ImageView?>
 <BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="800.0" style="-fx-background-color: #9370DB;" stylesheets="@/styles.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="edu.bsu.cs222.MovieFinderController">
    <top>
       <VBox alignment="CENTER" spacing="12.0" BorderPane.alignment="CENTER">
@@ -62,4 +63,21 @@
          </TableView>
       </VBox>
    </center>
+   <right>
+      <VBox fx:id="posterBox" alignment="TOP_CENTER" managed="false" prefWidth="190.0" spacing="10.0"
+            styleClass="poster-box" visible="false" BorderPane.alignment="TOP_CENTER">
+         <BorderPane.margin>
+            <Insets bottom="20.0" right="20.0" top="10.0"/>
+         </BorderPane.margin>
+         <Label text="Latest Search" textFill="WHITE">
+            <font>
+               <Font name="System Bold" size="14.0"/>
+            </font>
+         </Label>
+         <ImageView fx:id="posterImageView" fitHeight="250.0" fitWidth="165.0" pickOnBounds="true"
+                    preserveRatio="true"/>
+         <Label fx:id="posterMessageLabel" managed="false" styleClass="poster-message" visible="false"/>
+         <Label fx:id="posterTitleLabel" maxWidth="170.0" styleClass="poster-title" wrapText="true"/>
+      </VBox>
+   </right>
 </BorderPane>
