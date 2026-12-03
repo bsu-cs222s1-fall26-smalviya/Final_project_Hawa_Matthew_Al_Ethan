@@ -126,6 +126,61 @@ public class MovieRatingAPI {
             return client.send(request,
                     HttpResponse.BodyHandlers.ofString()).body();
         }
+
+    }
+    // Gets the IMDb rating using the IMDb ID
+    public String getIMDbRatingById(String imdbId) throws Exception {
+
+        String movie = getMovieById(imdbId);
+
+        int ratingStart = movie.indexOf("\"imdbRating\":\"");
+
+        if (ratingStart == -1) {
+            return "N/A";
+        }
+
+        ratingStart += 14;
+        int ratingEnd = movie.indexOf("\"", ratingStart);
+
+        return movie.substring(ratingStart, ratingEnd);
+    }
+
+    // Gets the Rotten Tomatoes rating using the IMDb ID
+    public String getRottenTomatoesRatingById(String imdbId) throws Exception {
+
+        String movie = getMovieById(imdbId);
+
+        int sourceStart = movie.indexOf("\"Source\":\"Rotten Tomatoes\"");
+
+        if (sourceStart == -1) {
+            return "N/A";
+        }
+
+        int valueStart = movie.indexOf("\"Value\":\"", sourceStart);
+        valueStart += 9;
+
+        int valueEnd = movie.indexOf("\"", valueStart);
+
+        return movie.substring(valueStart, valueEnd);
+    }
+
+    // Gets the Metacritic rating using the IMDb ID
+    public String getMetacriticRatingById(String imdbId) throws Exception {
+
+        String movie = getMovieById(imdbId);
+
+        int sourceStart = movie.indexOf("\"Source\":\"Metacritic\"");
+
+        if (sourceStart == -1) {
+            return "N/A";
+        }
+
+        int valueStart = movie.indexOf("\"Value\":\"", sourceStart);
+        valueStart += 9;
+
+        int valueEnd = movie.indexOf("\"", valueStart);
+
+        return movie.substring(valueStart, valueEnd);
     }
 
 }

@@ -11,6 +11,8 @@ import javafx.scene.layout.VBox;
 import org.jetbrains.annotations.NotNull;
 import javafx.scene.layout.Region;
 import javafx.scene.text.Text;
+import java.util.List;
+import java.util.Optional;
 
 public class MovieFinderController {
 
@@ -129,29 +131,79 @@ public class MovieFinderController {
         String rawInput = searchField.getText();
 
         try {
-
             String cleanMovieName = searchService.validateMovieTitle(rawInput);
 
-            statusLabel.setText("Fetching ratings for '" + cleanMovieName + "'...");
+            statusLabel.setText("Searching for '" + cleanMovieName + "'...");
 
-            //Run rating calculation in background to prevent UI freezing
-            Task<Double> ratingTask = createRatingTask(cleanMovieName);
+            Task<List<MovieSearchResult>> searchTask = new Task<>() {
+                @Override
+                protected List<MovieSearchResult> call() throws Exception {
+                    return searchService.searchMovies(cleanMovieName);
+                }
+            };
 
-            new Thread(ratingTask).start();
+            searchTask.setOnSucceeded(event -> {
+                showMovieChoices(searchTask.getValue());
+            });
+
+            searchTask.setOnFailed(event -> {
+                statusLabel.setText("Error searching for movies.");
+            });
+
+            new Thread(searchTask).start();
 
         } catch (IllegalArgumentException e) {
-            // Catches empty input errors from MovieSearchService
             statusLabel.setText(e.getMessage());
+        }
+    }
+    // Allows the user to select a matching movie
+    private void showMovieChoices(List<MovieSearchResult> movies) {
+
+        if (movies.isEmpty()) {
+            statusLabel.setText("No movies found.");
+            return;
+        }
+
+        ChoiceDialog<MovieSearchResult> dialog =
+                new ChoiceDialog<>(movies.getFirst(), movies);
+
+        dialog.setTitle("Select a Movie");
+        dialog.setHeaderText("Please select a movie.");
+        dialog.setContentText("Movie:");
+
+        ComboBox<?> choices = (ComboBox<?>) dialog.getDialogPane()
+                .lookup(".combo-box");
+
+        choices.setId("movieChoices");
+        dialog.getDialogPane().lookupButton(ButtonType.CANCEL)
+                .setId("cancelMovieButton");
+
+        Optional<MovieSearchResult> selectedMovie = dialog.showAndWait();
+
+        if (selectedMovie.isPresent()) {
+            MovieSearchResult movie = selectedMovie.get();
+
+            statusLabel.setText("Fetching ratings for '" + movie + "'...");
+
+            Task<Double> ratingTask = createRatingTask(movie);
+
+            new Thread(ratingTask).start();
+        } else {
+            statusLabel.setText("Search cancelled.");
         }
     }
 
     @NotNull
-    private Task<Double> createRatingTask(String cleanMovieName) {
+    private Task<Double> createRatingTask(MovieSearchResult movie) {
+
+        String cleanMovieName = movie.toString();
+        String imdbId = movie.getImdbId();
+
         Task<Double> ratingTask = new Task<>() {
             @Override
             protected Double call() throws Exception {
 
-                return ratingCalculator.getMovieAverage(cleanMovieName);
+                return ratingCalculator.getMovieAverageById(imdbId);
             }
         };
 
@@ -169,17 +221,24 @@ public class MovieFinderController {
 
             String formattedDescription;
             try {
-                formattedDescription = descriptionExtractor.gatherMovieDescription(cleanMovieName);
+                formattedDescription = descriptionExtractor.gatherMovieDescriptionById(imdbId);
             } catch (Exception e) {
                 throw new RuntimeException(e);
             }
 
-            boolean missingDescription = formattedDescription == null || formattedDescription.isBlank();
+            boolean missingDescription = formattedDescription == null
+                    || formattedDescription.isBlank()
+                    || formattedDescription.equals("N/A");
             if (missingDescription) {
                 formattedDescription = "No description found";
             }
 
-            searchHistory.add(new MovieResult(cleanMovieName, formattedRating, formattedDescription));
+            searchHistory.add(new MovieResult(
+                    cleanMovieName,
+                    formattedRating,
+                    formattedDescription,
+                    imdbId
+            ));
 
             showPoster(cleanMovieName);
 
@@ -265,7 +324,7 @@ public class MovieFinderController {
                     MovieResult movie = getTableView().getItems().get(getIndex());
 
                     MovieDetailsView detailsView = new MovieDetailsView();
-                    detailsView.show(movie.movieNameProperty().get());
+                    detailsView.show(movie.movieNameProperty().get(), movie.getImdbId());
                 });
             }
 

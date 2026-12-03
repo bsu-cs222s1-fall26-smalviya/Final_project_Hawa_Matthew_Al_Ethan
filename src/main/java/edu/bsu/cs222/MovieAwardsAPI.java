@@ -18,4 +18,11 @@ public class MovieAwardsAPI {
 
         return parts[1].split("\"")[0];
     }
+    // Gets movie awards using the IMDb ID
+    public String getMovieAwardsById(String imdbId) throws Exception {
+        MovieRatingAPI api = new MovieRatingAPI();
+        String movie = api.getMovieById(imdbId);
+
+        return findAwards(movie);
+    }
 }

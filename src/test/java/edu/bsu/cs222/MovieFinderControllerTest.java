@@ -17,6 +17,8 @@ import org.testfx.matcher.control.LabeledMatchers;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Button;
 import org.testfx.util.WaitForAsyncUtils;
+import javafx.scene.control.ComboBox;
+import java.util.List;
 
 import java.net.URL;
 import java.util.Objects;
@@ -66,7 +68,7 @@ public class MovieFinderControllerTest {
     }
 
     @Test
-    public void testUserTypesMovieAndSearches(FxRobot robot) {
+    public void testUserTypesMovieAndSearches(FxRobot robot) throws Exception {
         robot.clickOn("#searchButton");
         robot.sleep(1000);
 
@@ -82,48 +84,109 @@ public class MovieFinderControllerTest {
             searchButton.fire();
         });
 
-        FxAssert.verifyThat(
-                "#statusLabel",
-                LabeledMatchers.hasText("Fetching ratings for 'Inception'...")
+        WaitForAsyncUtils.waitFor(
+                15,
+                TimeUnit.SECONDS,
+                () -> robot.lookup("#movieChoices").tryQuery().isPresent()
         );
+
+        robot.interact(() -> {
+            Button cancelButton = robot.lookup("#cancelMovieButton")
+                    .queryAs(Button.class);
+            cancelButton.fire();
+        });
+    }
+
+    @Test
+    public void testMovieSelectionPopup(FxRobot robot) throws Exception {
+
+        robot.interact(() -> {
+            TextField searchField = robot.lookup("#searchField")
+                    .queryAs(TextField.class);
+
+            searchField.setText("The Lion King");
+
+            Button searchButton = robot.lookup("#searchButton")
+                    .queryAs(Button.class);
+
+            searchButton.fire();
+        });
+
+        WaitForAsyncUtils.waitFor(15, TimeUnit.SECONDS,
+                () -> robot.lookup("#movieChoices").tryQuery().isPresent());
+
+        ComboBox<?> movieChoices = robot.lookup("#movieChoices")
+                .queryAs(ComboBox.class);
+
+        assertTrue(movieChoices.getItems().size() > 1);
+
+        assertTrue(movieChoices.getItems().stream()
+                .anyMatch(movie -> movie.toString().equals("The Lion King (1994)")));
+
+        assertTrue(movieChoices.getItems().stream()
+                .anyMatch(movie -> movie.toString().equals("The Lion King (2019)")));
+
+        WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS,
+                () -> robot.lookup("#cancelMovieButton").tryQuery().isPresent());
+
+        robot.interact(() -> {
+            Button cancelButton = robot.lookup("#cancelMovieButton")
+                    .queryAs(Button.class);
+            cancelButton.fire();
+        });
     }
 
     @Test
     public void testMissingDescription(FxRobot robot) throws Exception {
         MovieDescriptionAPI missingDescriptionAPI = new MovieDescriptionAPI() {
             @Override
-            public String gatherMovieDescription(String movieTitle) {
+            public String gatherMovieDescriptionById(String imdbId) {
                 return null;
             }
         };
 
         AverageRatingCalculator fixedRatingCalculator = new AverageRatingCalculator() {
             @Override
-            public double getMovieAverage(String movieTitle) {
+            public double getMovieAverageById(String imdbId) {
                 return 85.0;
             }
         };
-        Parent root = loadRootWithDependencies(missingDescriptionAPI,fixedRatingCalculator);
+
+        Parent root = loadRootWithDependencies(missingDescriptionAPI, fixedRatingCalculator);
         showInNewStage(robot, root);
 
         TextField searchField = (TextField) root.lookup("#searchField");
         Button searchButton = (Button) root.lookup("#searchButton");
         Label statusLabel = (Label) root.lookup("#statusLabel");
-        @SuppressWarnings("unchecked")
-        TableView<MovieResult> movieTable = (TableView<MovieResult>) root.lookup("#movieTable")   ;
 
-        robot.interact(()-> {
+        @SuppressWarnings("unchecked")
+        TableView<MovieResult> movieTable =
+                (TableView<MovieResult>) root.lookup("#movieTable");
+
+        robot.interact(() -> {
             searchField.setText("Inception");
             searchButton.fire();
         });
 
-        WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS, () -> !movieTable.getItems().isEmpty());
+        WaitForAsyncUtils.waitFor(15, TimeUnit.SECONDS,
+                () -> robot.lookup("#movieChoices").tryQuery().isPresent());
+
+        robot.clickOn("OK");
+
+        WaitForAsyncUtils.waitFor(5, TimeUnit.SECONDS,
+                () -> !movieTable.getItems().isEmpty());
+
         WaitForAsyncUtils.waitForFxEvents();
 
-        assertEquals("Loaded Inception (no description found).", statusLabel.getText());
+        assertEquals("Loaded Inception (2010) (no description found).",
+                statusLabel.getText());
+
         assertTrue(movieTable.isVisible());
         assertEquals(1, movieTable.getItems().size());
-        assertEquals("No description found", movieTable.getItems().getFirst().movieDescriptionProperty().get());
+
+        assertEquals("No description found",
+                movieTable.getItems().getFirst().movieDescriptionProperty().get());
+
         assertEquals("", searchField.getText());
     }
 

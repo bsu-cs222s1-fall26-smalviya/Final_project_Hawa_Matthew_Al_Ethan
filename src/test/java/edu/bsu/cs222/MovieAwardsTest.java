@@ -1,7 +1,7 @@
 package edu.bsu.cs222;
 
 import org.junit.jupiter.api.Test;
-
+import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 public class MovieAwardsTest {
@@ -40,5 +40,15 @@ public class MovieAwardsTest {
         String movie = "{\"Awards\":\"5 nominations\"}";
 
         assertEquals("5 nominations", api.findAwards(movie));
+    }
+    @Test
+    void testGetMovieAwardsById() throws Exception {
+        MovieAwardsAPI api = new MovieAwardsAPI();
+
+        String awards = api.getMovieAwardsById("tt0110357");
+
+        assertNotNull(awards);
+        assertFalse(awards.isBlank());
+        assertNotEquals("N/A", awards);
     }
 }

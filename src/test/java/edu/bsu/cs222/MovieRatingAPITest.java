@@ -98,4 +98,30 @@ public class MovieRatingAPITest {
         assertTrue(movie.contains("The Lion King"));
         assertTrue(movie.contains("1994"));
     }
+    @Test
+    public void getsIMDbRatingById() throws Exception {
+        MovieRatingAPI api = new MovieRatingAPI();
+
+        String rating = api.getIMDbRatingById("tt0110357");
+
+        assertTrue(rating.matches("\\d+(\\.\\d+)?"));
+    }
+
+    @Test
+    public void getsRottenTomatoesRatingById() throws Exception {
+        MovieRatingAPI api = new MovieRatingAPI();
+
+        String rating = api.getRottenTomatoesRatingById("tt0110357");
+
+        assertTrue(rating.matches("\\d+%") || rating.equals("N/A"));
+    }
+
+    @Test
+    public void getsMetacriticRatingById() throws Exception {
+        MovieRatingAPI api = new MovieRatingAPI();
+
+        String rating = api.getMetacriticRatingById("tt0110357");
+
+        assertTrue(rating.matches("\\d+/100"));
+    }
 }

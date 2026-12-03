@@ -11,6 +11,10 @@ import javafx.concurrent.Task;
 public class MovieDetailsView {
 
     public void show(String movieTitle) {
+        show(movieTitle, "");
+    }
+
+    public void show(String movieTitle, String imdbId) {
 
         Stage detailsStage = new Stage();
 
@@ -47,10 +51,22 @@ public class MovieDetailsView {
             @Override
             protected String call() throws Exception {
 
-                String imdb = api.getIMDbRating(movieTitle);
-                String rottenTomatoes = api.getRottenTomatoesRating(movieTitle);
-                String metacritic = api.getMetacriticRating(movieTitle);
-                String awards = awardsAPI.getMovieAwards(movieTitle);
+                String imdb;
+                String rottenTomatoes;
+                String metacritic;
+                String awards;
+
+                if (imdbId.isEmpty()) {
+                    imdb = api.getIMDbRating(movieTitle);
+                    rottenTomatoes = api.getRottenTomatoesRating(movieTitle);
+                    metacritic = api.getMetacriticRating(movieTitle);
+                    awards = awardsAPI.getMovieAwards(movieTitle);
+                } else {
+                    imdb = api.getIMDbRatingById(imdbId);
+                    rottenTomatoes = api.getRottenTomatoesRatingById(imdbId);
+                    metacritic = api.getMetacriticRatingById(imdbId);
+                    awards = awardsAPI.getMovieAwardsById(imdbId);
+                }
 
                 return "IMDb: " + imdb
                         + "\nRotten Tomatoes: " + rottenTomatoes
