@@ -22,7 +22,6 @@ How to Run
 4. Go to Tasks, then Application, then go to Run.
 5. Double-click "run" to launch the application.
 
-
 Testing
 
 We used JUnit and TestFX to test our code. All tests passed.
