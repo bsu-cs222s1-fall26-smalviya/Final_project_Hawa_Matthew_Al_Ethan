@@ -59,6 +59,25 @@
     -fx-background-color: #5C4B99;
 }
 
+.poster-box  {
+    -fx-background-color: #3F3F5F;
+    -fx-background-radius: 6px;
+    -fx-padding: 12px
+}
+
+.poster-title {
+    -fx-text-fill: white;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-alignment: CENTER;
+    -fx-alignment: CENTER;
+}
+
+.poster-message {
+    -fx-text-fill: white;
+    -fx-font-size: 13px;
+}
+
 
 
 
