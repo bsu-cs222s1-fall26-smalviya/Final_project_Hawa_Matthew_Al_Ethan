@@ -7,6 +7,8 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.concurrent.Task;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 public class MovieDetailsView {
 
@@ -25,6 +27,9 @@ public class MovieDetailsView {
         Label ratingsLabel = new Label("Loading ratings...");
         ratingsLabel.setWrapText(true);
         ratingsLabel.setMaxWidth(500);
+        ImageView posterView = new ImageView();
+        posterView.setFitHeight(250);
+        posterView.setPreserveRatio(true);
 
         Button backButton = new Button("Back");
 
@@ -34,13 +39,14 @@ public class MovieDetailsView {
         layout.setAlignment(Pos.CENTER);
         layout.getChildren().addAll(
                 titleLabel,
+                posterView,
                 ratingsLabel,
                 backButton
         );
 
         layout.setStyle("-fx-background-color: #9370DB;");
 
-        Scene scene = new Scene(layout, 600, 400);
+        Scene scene = new Scene(layout, 600, 650);
 
         detailsStage.setScene(scene);
         detailsStage.setTitle("Movie Details");
@@ -83,5 +89,32 @@ public class MovieDetailsView {
         Thread thread = new Thread(ratingTask);
         thread.setDaemon(true);
         thread.start();
+        MoviePosterAPI posterAPI = new MoviePosterAPI();
+
+        Task<String> posterTask = new Task<>() {
+            @Override
+            protected String call() throws Exception {
+                if (imdbId.isEmpty()) {
+                    return posterAPI.getPosterUrl(movieTitle);
+                } else {
+                    return posterAPI.getPosterUrlById(imdbId);
+                }
+            }
+        };
+
+        posterTask.setOnSucceeded(event -> {
+            String posterUrl = posterTask.getValue();
+
+            if (posterUrl != null && !posterUrl.equals("N/A")) {
+                posterView.setImage(new Image(posterUrl, true));
+            }
+        });
+
+        Thread posterThread = new Thread(posterTask);
+        posterThread.setDaemon(true);
+        posterThread.start();
+
     }
+
+
 }

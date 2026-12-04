@@ -8,6 +8,13 @@ public class MoviePosterAPI {
 
         return findPosterUrl(movie);
     }
+    // Gets the poster URL using the selected movie's IMDb ID
+    public String getPosterUrlById(String imdbId) throws Exception {
+        MovieRatingAPI api = new MovieRatingAPI();
+        String movie = api.getMovieById(imdbId);
+
+        return findPosterUrl(movie);
+    }
 
     // Pulls the poster URL out of the OMDb response, or "N/A" if there isn't one
     public String findPosterUrl(String movie) {

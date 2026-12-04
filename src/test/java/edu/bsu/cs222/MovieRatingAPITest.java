@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+
+
 public class MovieRatingAPITest {
 
     @Test
@@ -123,5 +125,13 @@ public class MovieRatingAPITest {
         String rating = api.getMetacriticRatingById("tt0110357");
 
         assertTrue(rating.matches("\\d+/100"));
+    }
+    @Test
+    public void testGetPosterUrlById() throws Exception {
+        MoviePosterAPI api = new MoviePosterAPI();
+
+        String posterUrl = api.getPosterUrlById("tt0110357");
+
+        assertTrue(posterUrl.startsWith("https://"));
     }
 }

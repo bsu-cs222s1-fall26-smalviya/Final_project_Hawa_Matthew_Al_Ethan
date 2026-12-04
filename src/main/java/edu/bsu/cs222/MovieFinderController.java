@@ -79,13 +79,13 @@ public class MovieFinderController {
     }
 
     //Fetches the poster in the background and shows it for the most recent search
-    private void showPoster(String movieTitle) {
+    private void showPoster(String movieTitle, String imdbId) {
         posterTitleLabel.setText(movieTitle);
 
         Task<String> posterTask = new Task<>() {
             @Override
             protected String call() throws Exception {
-                return posterAPI.getPosterUrl(movieTitle);
+                return posterAPI.getPosterUrlById(imdbId);
             }
         };
 
@@ -236,7 +236,7 @@ public class MovieFinderController {
                     imdbId
             ));
 
-            showPoster(cleanMovieName);
+            showPoster(cleanMovieName, imdbId);
 
             if (!movieTable.isVisible()) {
                 movieTable.setVisible(true);
