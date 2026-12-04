@@ -9,6 +9,7 @@ public class MovieResult {
     private final StringProperty averageRating;
     private final StringProperty movieDescription;
     private final String imdbId;
+    private final StringProperty runtime;
 
     public MovieResult(String movieName, String averageRating, String movieDescription) {
         this(movieName, averageRating, movieDescription, "");
@@ -20,6 +21,7 @@ public class MovieResult {
         this.averageRating = new SimpleStringProperty(averageRating);
         this.movieDescription = new SimpleStringProperty(movieDescription);
         this.imdbId = imdbId;
+        this.runtime = new SimpleStringProperty("Loading...");
     }
 
     @SuppressWarnings("unused")
@@ -56,6 +58,13 @@ public class MovieResult {
     }
     public String getImdbId() {
         return imdbId;
+    }
+    public StringProperty runtimeProperty() {
+        return runtime;
+    }
+
+    public void setRuntime(String runtime) {
+        this.runtime.set(runtime);
     }
 }
 

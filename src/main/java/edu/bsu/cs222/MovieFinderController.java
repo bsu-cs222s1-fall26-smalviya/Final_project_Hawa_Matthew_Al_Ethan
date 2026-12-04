@@ -29,6 +29,8 @@ public class MovieFinderController {
     @FXML
     private TableColumn<MovieResult, Void> moreColumn;
     @FXML
+    private TableColumn<MovieResult, String> runtimeColumn;
+    @FXML
     private Label statusLabel;
     @FXML
     private TableColumn<MovieResult, String> movieDescriptionColumn;
@@ -229,12 +231,33 @@ public class MovieFinderController {
                 formattedDescription = "No description found";
             }
 
-            searchHistory.add(new MovieResult(
+
+            MovieResult movieResult = new MovieResult(
                     cleanMovieName,
                     formattedRating,
                     formattedDescription,
                     imdbId
-            ));
+            );
+
+            searchHistory.add(movieResult);
+
+            Task<String> runtimeTask = new Task<>() {
+                @Override
+                protected String call() throws Exception {
+                    return new MovieRuntimeService().getRuntimeById(imdbId);
+                }
+            };
+
+            runtimeTask.setOnSucceeded(runtimeEvent ->
+                    movieResult.setRuntime(runtimeTask.getValue()));
+
+            runtimeTask.setOnFailed(runtimeEvent ->
+                    movieResult.setRuntime("N/A"));
+
+            Thread runtimeThread = new Thread(runtimeTask);
+            runtimeThread.setDaemon(true);
+            runtimeThread.start();
+
 
             showPoster(cleanMovieName, imdbId);
 
@@ -292,6 +315,9 @@ public class MovieFinderController {
 
         movieDescriptionColumn.setCellValueFactory(cellData ->
                 cellData.getValue().movieDescriptionProperty());
+
+        runtimeColumn.setCellValueFactory(cellData ->
+                cellData.getValue().runtimeProperty());
 
         //Custom cell factory that handles text wrapping and formatting for the description
         movieDescriptionColumn.setCellFactory(col -> {

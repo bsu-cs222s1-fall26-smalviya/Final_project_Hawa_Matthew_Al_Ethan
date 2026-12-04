@@ -54,6 +54,7 @@
             <columns>
                <TableColumn fx:id="movieNameColumn" prefWidth="180.0" text="Movie"/>
                <TableColumn fx:id="averageRatingColumn" prefWidth="130" text="Average Rating"/>
+               <TableColumn fx:id="runtimeColumn" prefWidth="100.0" text="Runtime"/>
                <TableColumn fx:id="movieDescriptionColumn" prefWidth="350" text="Description"/>
                <TableColumn fx:id="moreColumn" prefWidth="90.0" text="More"/>
             </columns>
